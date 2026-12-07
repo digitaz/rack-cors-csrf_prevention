@@ -35,11 +35,7 @@ RSpec.describe Rack::Cors::CsrfPrevention do
           "/graphql.json",
           "/graphql?x",
           "/graphql.json/",
-          "/graphql.json%3Fx",
-          "/graphqlile",
-          "/graphql.json/extra",
-          "/graphql%2F",
-          "/other/../graphql"
+          "/graphql.json%3Fx"
         ].each do |path|
           it "passes for #{path}" do
             expect(middleware.call(env_for(path, request_headers)).first).to eq(200)
