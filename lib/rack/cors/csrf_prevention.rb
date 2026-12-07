@@ -30,11 +30,15 @@ module Rack
         app,
         path: nil,
         paths: [],
+        normalize_paths: true,
         required_headers: [],
         detailed_error: true
       )
         @app = app
-        @paths = path.nil? && paths.empty? ? ["/graphql"] : [path].compact + paths
+        @normalize_paths = normalize_paths
+        @paths = [path].compact + paths.compact
+        @paths = ["/graphql"] if @paths.empty?
+        @paths.map! { |configured_path| normalize_path(configured_path) } if normalize_paths
         @required_headers = APOLLO_CUSTOM_PREFLIGHT_HEADERS + required_headers
         @detailed_error = detailed_error
       end
@@ -58,7 +62,26 @@ module Rack
       private
 
       def protected_path?(path)
-        @paths.include?(path)
+        return @paths.include?(path) unless @normalize_paths
+
+        path = normalize_path(path)
+
+        @paths.include?(path) || @paths.include?(path.sub(%r{\.[^/.]+\z}, ""))
+      end
+
+      def normalize_path(path)
+        return path.dup if path == "/" || (path.start_with?("/") && !path.end_with?("/") && !path.match?(%r{%|//}))
+
+        encoding = path.encoding
+        path = +"/#{path}"
+        path.squeeze!("/")
+
+        unless path == "/"
+          path.delete_suffix!("/")
+          path.gsub!(/%[a-f0-9]{2}/i, &:upcase)
+        end
+
+        path.force_encoding(encoding)
       end
 
       def preflighted?(request)
