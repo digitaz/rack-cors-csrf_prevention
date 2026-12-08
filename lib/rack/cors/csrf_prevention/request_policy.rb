@@ -24,7 +24,7 @@ module Rack
 
       class RequestPolicy
         def initialize(required_headers:, detailed_error:)
-          @required_headers = APOLLO_CUSTOM_PREFLIGHT_HEADERS + required_headers
+          @required_headers = APOLLO_CUSTOM_PREFLIGHT_HEADERS + normalize_request_headers(required_headers)
           @detailed_error = detailed_error
         end
 
@@ -37,6 +37,10 @@ module Rack
         end
 
         private
+
+        def normalize_request_headers(headers)
+          headers.map { |header| header.to_s.upcase.tr("-", "_") }
+        end
 
         def content_type_requires_preflight?(request)
           return false unless request.media_type

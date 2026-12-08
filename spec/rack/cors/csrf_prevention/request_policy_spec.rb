@@ -85,6 +85,16 @@ RSpec.describe Rack::Cors::CsrfPrevention::RequestPolicy do
 
           expect(policy.preflighted?(request)).to be(false)
         end
+
+        context "when the header option is in a hyphenated lowercase" do
+          let(:policy) { described_class.new(required_headers: ["custom-header"], detailed_error: true) }
+
+          it "allows the matching request header" do
+            request = request_for(request_headers.merge("HTTP_CUSTOM_HEADER" => "true"))
+
+            expect(policy.preflighted?(request)).to be(true)
+          end
+        end
       end
     end
 
