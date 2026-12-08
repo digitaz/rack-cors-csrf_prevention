@@ -10,13 +10,13 @@ RSpec.describe Rack::Cors::CsrfPrevention::RequestPolicy do
   describe "#preflighted?" do
     context "with a content type that requires preflight" do
       it "allows JSON" do
-        request = request_for("CONTENT_TYPE" => "application/json")
+        request = request_for({ "CONTENT_TYPE" => "application/json" })
 
         expect(policy.preflighted?(request)).to be(true)
       end
 
       it "allows an arbitrary media type" do
-        request = request_for("CONTENT_TYPE" => "any/any")
+        request = request_for({ "CONTENT_TYPE" => "any/any" })
 
         expect(policy.preflighted?(request)).to be(true)
       end
@@ -31,13 +31,13 @@ RSpec.describe Rack::Cors::CsrfPrevention::RequestPolicy do
         end
 
         it "rejects a multipart request" do
-          request = request_for("CONTENT_TYPE" => "multipart/form-data; boundary=example")
+          request = request_for({ "CONTENT_TYPE" => "multipart/form-data; boundary=example" })
 
           expect(policy.preflighted?(request)).to be(false)
         end
 
         it "rejects a text request" do
-          request = request_for("CONTENT_TYPE" => "text/plain")
+          request = request_for({ "CONTENT_TYPE" => "text/plain" })
 
           expect(policy.preflighted?(request)).to be(false)
         end
@@ -104,7 +104,7 @@ RSpec.describe Rack::Cors::CsrfPrevention::RequestPolicy do
       end
 
       it "allows a request with a built-in Apollo header" do
-        request = request_for("HTTP_X_APOLLO_OPERATION_NAME" => "Query")
+        request = request_for({ "HTTP_X_APOLLO_OPERATION_NAME" => "Query" })
 
         expect(policy.preflighted?(request)).to be(true)
       end
@@ -133,7 +133,7 @@ RSpec.describe Rack::Cors::CsrfPrevention::RequestPolicy do
 
   private
 
-  def request_for(headers)
-    Rack::Request.new(Rack::MockRequest.env_for("/graphql", headers))
+  def request_for(headers, path: "/graphql")
+    Rack::Request.new(Rack::MockRequest.env_for(path, headers))
   end
 end
