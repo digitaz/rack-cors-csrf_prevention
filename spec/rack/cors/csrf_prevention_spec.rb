@@ -33,6 +33,7 @@ RSpec.describe Rack::Cors::CsrfPrevention do
           "/graphql//",
           "https://example.com//graphql",
           "/graphql.json",
+          "/graphql.anything",
           "/graphql?x",
           "/graphql.json/",
           "/graphql.json%3Fx"
@@ -41,6 +42,14 @@ RSpec.describe Rack::Cors::CsrfPrevention do
             expect(middleware.call(env_for(path, request_headers)).first).to eq(200)
           end
         end
+      end
+    end
+
+    context "with an arbitrary content type" do
+      let(:request_headers) { { "CONTENT_TYPE" => "any/any" } }
+
+      it "passes" do
+        expect(@status).to eq(200)
       end
     end
 
@@ -70,6 +79,22 @@ RSpec.describe Rack::Cors::CsrfPrevention do
             expect(@headers).to eq({ "Content-Type" => "text/plain" })
             expect(@response).to eq(["Bad Request"])
           end
+        end
+      end
+
+      context "with multipart content type" do
+        let(:request_headers) { { "CONTENT_TYPE" => "multipart/form-data; boundary=example" } }
+
+        it "rejects" do
+          expect(@status).to eq(400)
+        end
+      end
+
+      context "with text content type" do
+        let(:request_headers) { { "CONTENT_TYPE" => "text/plain" } }
+
+        it "rejects" do
+          expect(@status).to eq(400)
         end
       end
 
@@ -124,6 +149,7 @@ RSpec.describe Rack::Cors::CsrfPrevention do
           "/graphql//",
           "https://example.com//graphql",
           "/graphql.json",
+          "/graphql.anything",
           "/graphql?x",
           "/graphql.json/",
           "/graphql.json%3Fx"
@@ -343,6 +369,15 @@ RSpec.describe Rack::Cors::CsrfPrevention do
       let(:request_headers) { simple_request_header.merge!("HTTP_APOLLO_REQUIRE_PREFLIGHT" => "true") }
 
       it "pass" do
+        expect(@status).to eq(200)
+      end
+    end
+
+    context "with a lowercase hyphenated required header" do
+      let(:middleware) { described_class.new(app, required_headers: ["custom-header"]) }
+      let(:request_headers) { simple_request_header.merge("HTTP_CUSTOM_HEADER" => "present") }
+
+      it "passes" do
         expect(@status).to eq(200)
       end
     end

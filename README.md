@@ -54,7 +54,7 @@ You can add additional headers for CSRF prevention:
 
 ```ruby
 config.middleware.use Rack::Cors::CsrfPrevention,
-                      required_headers: %w[SOME_SPECIAL_HEADER]
+                      required_headers: %w[SOME-SPECIAL-HEADER]
 ```
 
 #### Error message
@@ -65,28 +65,6 @@ You can hide detailed error message in a production environment:
 
 ```ruby
 config.middleware.use Rack::Cors::CsrfPrevention, detailed_error: !Rails.env.production?
-```
-
-#### Rails controller actions
-
-To protect a GraphQL action, add the controller `enforce_graphql_csrf_protection` callback:
-
-```ruby
-require "rack/cors/csrf_prevention/controller"
-
-class GraphQLController < ApplicationController
-  include Rack::Cors::CsrfPrevention::Controller
-
-  prepend_before_action :enforce_graphql_csrf_protection, only: :execute
-end
-```
-
-The callback applies the same checks as the middleware. It returns HTTP 400 for a request that does not meet that check. Like the middleware, it returns a detailed error by default. You can pass custom `required_headers:` or `detailed_error:` like on the example below:
-
-```ruby
-prepend_before_action(only: :execute) do
-  enforce_graphql_csrf_protection required_headers: ["SOME_SPECIAL_HEADER"], detailed_error: false
-end
 ```
 
 ## Development
