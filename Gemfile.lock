@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    rack-cors-csrf_prevention (0.3.0)
+    rack-cors-csrf_prevention (0.3.1)
       rack (>= 1)
 
 GEM
