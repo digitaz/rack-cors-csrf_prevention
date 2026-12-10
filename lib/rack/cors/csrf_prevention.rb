@@ -36,11 +36,8 @@ module Rack
       )
         @app = app
         @normalize_paths = normalize_paths
-        @paths = [path].compact + paths.compact
-        @paths = ["/graphql"] if @paths.empty?
-        @paths.map! { |configured_path| normalize_path(configured_path) } if normalize_paths
-        normalized_headers = required_headers.map { |header| header.to_s.upcase.tr("-", "_") }
-        @required_headers = APOLLO_CUSTOM_PREFLIGHT_HEADERS + normalized_headers
+        @paths = configure_paths(path, paths, @normalize_paths)
+        @required_headers = APOLLO_CUSTOM_PREFLIGHT_HEADERS + normalize_headers(required_headers)
         @detailed_error = detailed_error
       end
 
@@ -61,6 +58,16 @@ module Rack
       end
 
       private
+
+      def configure_paths(path, paths, normalize)
+        result = [path, *paths].compact
+        result = ["/graphql"] if result.empty?
+        normalize ? result.map { |value| normalize_path(value) } : result
+      end
+
+      def normalize_headers(headers)
+        headers.map { |header| header.to_s.upcase.tr("-", "_") }
+      end
 
       def protected_path?(path)
         return @paths.include?(path) unless @normalize_paths
