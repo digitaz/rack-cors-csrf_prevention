@@ -99,8 +99,6 @@ RSpec.describe Rack::Cors::CsrfPrevention do
       end
 
       context "with an arbitrary content type" do
-        let(:request_headers) { { "CONTENT_TYPE" => "any/any" } }
-
         [
           "any/any",
           "application/xml",

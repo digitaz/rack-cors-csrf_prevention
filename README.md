@@ -41,7 +41,7 @@ Also, you can configure multiple paths via `paths` argument.
 Nil entries within `paths` are ignored. If no paths remain, the default `/graphql` path is protected.
 
 By default, the middleware matches Rails-style path variants and optional request format suffixes. To retain exact path matching, disable normalization:
-bun
+
 ```ruby
 config.middleware.use Rack::Cors::CsrfPrevention, normalize_paths: false
 ```
