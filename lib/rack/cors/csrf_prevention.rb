@@ -14,16 +14,12 @@ module Rack
         APOLLO_REQUIRE_PREFLIGHT
       ].freeze
 
-      NON_PREFLIGHTED_CONTENT_TYPES = %w[
-        application/x-www-form-urlencoded
-        multipart/form-data
-        text/plain
-      ].freeze
+      JSON_CONTENT_TYPE = "application/json"
 
       ERROR_MESSAGE = <<~HEREDOC
         This operation has been blocked as a potential Cross-Site Request Forgery (CSRF).
 
-        Please either specify a "Content-Type" header (with a mime-type that is not one of #{NON_PREFLIGHTED_CONTENT_TYPES.join(', ')}) or provide one of the following headers: #{APOLLO_CUSTOM_PREFLIGHT_HEADERS.join(', ').tr('_', '-')}.
+        Please either specify a "Content-Type" header with media type #{JSON_CONTENT_TYPE} or provide one of the following headers: #{APOLLO_CUSTOM_PREFLIGHT_HEADERS.join(', ').tr('_', '-')}.
       HEREDOC
 
       def initialize(
@@ -99,7 +95,7 @@ module Rack
       def content_type_requires_preflight?(request)
         return false unless request.media_type
 
-        !NON_PREFLIGHTED_CONTENT_TYPES.include?(request.media_type)
+        request.media_type == JSON_CONTENT_TYPE
       end
 
       def recommended_header_provided?(request)

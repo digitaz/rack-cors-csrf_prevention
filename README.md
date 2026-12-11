@@ -1,6 +1,6 @@
 # Rack::Cors::CsrfPrevention
 
-Ruby implementation of [CSRF prevention from the Apollo Router](https://www.apollographql.com/docs/router/configuration/csrf/).
+Ruby implementation of [CSRF prevention from the Apollo Router](https://www.apollographql.com/docs/graphos/routing/security/csrf).
 
 ## Installation
 
@@ -46,9 +46,15 @@ By default, the middleware matches Rails-style path variants and optional reques
 config.middleware.use Rack::Cors::CsrfPrevention, normalize_paths: false
 ```
 
+#### Content types
+
+`Content-Type: application/json` passes this check without an additional header. Other content types and requests without `Content-Type` need an accepted header.
+
+[Apollo Router's CSRF documentation](https://www.apollographql.com/docs/graphos/routing/security/csrf#enable-csrf-prevention) allows any content type that triggers a browser preflight, but notes that Router v2.12.1+ rejects non-JSON GraphQL requests. This gem applies the JSON-only rule when `Content-Type` alone is used to pass the check. An accepted header can still allow another content type; the application must validate the request format.
+
 #### Headers
 
-By default, gem allows only `X-Apollo-Operation-Name` or `Apollo-Require-Preflight` header for non-preflighted content types.
+By default, gem allows only `X-Apollo-Operation-Name` or `Apollo-Require-Preflight` header.
 
 You can add additional headers for CSRF prevention:
 

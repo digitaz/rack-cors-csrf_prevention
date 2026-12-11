@@ -27,6 +27,14 @@ RSpec.describe Rack::Cors::CsrfPrevention do
         expect { rack_response }.to output(/Request is preflighted/).to_stdout
       end
 
+      context "with a charset parameter" do
+        let(:request_headers) { { "CONTENT_TYPE" => "application/json; charset=utf-8" } }
+
+        it "passes" do
+          expect(@status).to eq(200)
+        end
+      end
+
       context "when a preflighted request uses a variant of the default protected path", :skip_request do
         [
           "/graphql/",
@@ -45,14 +53,6 @@ RSpec.describe Rack::Cors::CsrfPrevention do
       end
     end
 
-    context "with an arbitrary content type" do
-      let(:request_headers) { { "CONTENT_TYPE" => "any/any" } }
-
-      it "passes" do
-        expect(@status).to eq(200)
-      end
-    end
-
     context "with simple request" do
       context "from form" do
         let(:request_headers) { simple_request_header }
@@ -63,7 +63,7 @@ RSpec.describe Rack::Cors::CsrfPrevention do
           expect(@response).to eq([<<~HEREDOC])
             This operation has been blocked as a potential Cross-Site Request Forgery (CSRF).
 
-            Please either specify a "Content-Type" header (with a mime-type that is not one of application/x-www-form-urlencoded, multipart/form-data, text/plain) or provide one of the following headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
+            Please either specify a "Content-Type" header with media type application/json or provide one of the following headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
           HEREDOC
         end
 
@@ -98,6 +98,18 @@ RSpec.describe Rack::Cors::CsrfPrevention do
         end
       end
 
+      context "with an arbitrary content type" do
+        [
+          "any/any",
+          "application/xml",
+          "message/rfc822"
+        ].each do |content_type|
+          it "rejects for #{content_type}" do
+            expect(middleware.call(env_for(path, { "CONTENT_TYPE" => content_type })).first).to eq(400)
+          end
+        end
+      end
+
       context "without content-type header" do
         let(:request_headers) { {} }
 
@@ -107,7 +119,7 @@ RSpec.describe Rack::Cors::CsrfPrevention do
           expect(@response).to eq([<<~HEREDOC])
             This operation has been blocked as a potential Cross-Site Request Forgery (CSRF).
 
-            Please either specify a "Content-Type" header (with a mime-type that is not one of application/x-www-form-urlencoded, multipart/form-data, text/plain) or provide one of the following headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
+            Please either specify a "Content-Type" header with media type application/json or provide one of the following headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
           HEREDOC
         end
 
@@ -138,6 +150,24 @@ RSpec.describe Rack::Cors::CsrfPrevention do
 
         it "logs", :skip_request do
           expect { rack_response }.to output(/Request is preflighted/).to_stdout
+        end
+
+        context "with an arbitrary content type" do
+          let(:request_headers) do
+            { "HTTP_X_APOLLO_OPERATION_NAME" => "test" }
+          end
+
+          [
+            "any/any",
+            "application/xml",
+            "message/rfc822"
+          ].each do |content_type|
+            it "allows for #{content_type}" do
+              headers = request_headers.merge("CONTENT_TYPE" => content_type)
+
+              expect(middleware.call(env_for(path, headers)).first).to eq(200)
+            end
+          end
         end
       end
 
