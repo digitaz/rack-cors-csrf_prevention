@@ -25,13 +25,12 @@ Gem::Specification.new do |spec|
     appears to be manually set by the JS code rather than by the browser
     automatically.
 
-    POST requests generally have a content-type `application/json`, which is
-    sufficient to trigger preflighting. So we take extra care with requests that
-    specify no content-type or that specify one of the three non-preflighted
-    content types. For those operations, we require one of a set of specific
-    headers to be set. By ensuring that every operation either has a custom
-    content-type or sets one of these headers, we know we won't execute
-    operations at the request of origins who our CORS policy will block.
+    The middleware accepts `Content-Type: application/json` without an
+    additional header. Requests with another content type or no content type
+    require an accepted custom header. For cross-origin browser requests,
+    either condition triggers a preflight so the CORS policy can be checked
+    before the operation runs.
+    The application remains responsible for validating request formats.
   HEREDOC
   spec.homepage = "https://github.com/digitaz/rack-cors-csrf_prevention"
   spec.required_ruby_version = ">= 2.6.0"
