@@ -1,6 +1,8 @@
 # Rack::Cors::CsrfPrevention
 
-Ruby implementation of [CSRF prevention from the Apollo Router](https://www.apollographql.com/docs/graphos/routing/security/csrf).
+Rack middleware that protects GraphQL endpoints from CSRF.
+
+Inspired by [CSRF prevention in Apollo Router](https://www.apollographql.com/docs/graphos/routing/security/csrf). Compatible with Apollo clients. Not affiliated with or endorsed by Apollo.
 
 ## Installation
 
@@ -87,3 +89,7 @@ push git commits and the created tag, and push the `.gem` file to [rubygems.org]
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at https://github.com/digitaz/rack-cors-csrf_prevention.
+
+## License
+
+Released under the [MIT License](LICENSE.txt).

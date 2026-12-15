@@ -8,29 +8,17 @@ Gem::Specification.new do |spec|
   spec.author = "Digital Classifieds LLC"
   spec.license = "MIT"
 
-  spec.summary = "Ruby implementation of CSRF prevention from the Apollo Router."
+  spec.summary = "Rack middleware that protects GraphQL endpoints from CSRF."
   spec.description = <<~HEREDOC
-    The middleware makes sure any request to specified paths would have been
-    preflighted if it was sent by a browser.
+    Guards selected paths (/graphql by default) against cross-site request
+    forgery. A request is accepted only if its content type is application/json
+    or it carries a designated custom header. Web pages on other origins cannot
+    send either one without a CORS preflight, so your CORS policy decides which
+    origins may call the endpoint. Any other request gets a 400 response and
+    never reaches the application.
 
-    We don't want random websites to be able to execute actual GraphQL
-    operations from a user's browser unless our CORS policy supports it. It's
-    not good enough just to ensure that the browser can't read the response from
-    the operation; we also want to prevent CSRF, where the attacker can cause
-    side effects with an operation or can measure the timing of a read
-    operation. Our goal is to ensure that we don't run the context function or
-    execute the GraphQL operation until the browser has evaluated the CORS
-    policy, which means we want all operations to be pre-flighted. We can do
-    that by only processing operations that have at least one header set that
-    appears to be manually set by the JS code rather than by the browser
-    automatically.
-
-    The middleware accepts `Content-Type: application/json` without an
-    additional header. Requests with another content type or no content type
-    require an accepted custom header. For cross-origin browser requests,
-    either condition triggers a preflight so the CORS policy can be checked
-    before the operation runs.
-    The application remains responsible for validating request formats.
+    Use it together with a CORS policy, for example one set up with rack-cors.
+    Validating the request body is left to the application.
   HEREDOC
   spec.homepage = "https://github.com/digitaz/rack-cors-csrf_prevention"
   spec.required_ruby_version = ">= 2.6.0"
