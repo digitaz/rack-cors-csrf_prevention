@@ -24,7 +24,7 @@ RSpec.describe Rack::Cors::CsrfPrevention do
       end
 
       it "logs", :skip_request do
-        expect { rack_response }.to output(/Request is preflighted/).to_stdout
+        expect { rack_response }.to output(/CSRF check passed/).to_stdout
       end
 
       context "with a charset parameter" do
@@ -61,14 +61,14 @@ RSpec.describe Rack::Cors::CsrfPrevention do
           expect(@status).to eq(400)
           expect(@headers).to eq({ "Content-Type" => "text/plain" })
           expect(@response).to eq([<<~HEREDOC])
-            This operation has been blocked as a potential Cross-Site Request Forgery (CSRF).
+            Request rejected by CSRF protection.
 
-            Please either specify a "Content-Type" header with media type application/json or provide one of the following headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
+            Send the request as application/json, or add any of these headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
           HEREDOC
         end
 
         it "logs", :skip_request do
-          expect { rack_response }.to output(/Request isn't preflighted/).to_stdout
+          expect { rack_response }.to output(/CSRF check failed/).to_stdout
         end
 
         context "with detailed_error: false" do
@@ -117,14 +117,14 @@ RSpec.describe Rack::Cors::CsrfPrevention do
           expect(@status).to eq(400)
           expect(@headers).to eq({ "Content-Type" => "text/plain" })
           expect(@response).to eq([<<~HEREDOC])
-            This operation has been blocked as a potential Cross-Site Request Forgery (CSRF).
+            Request rejected by CSRF protection.
 
-            Please either specify a "Content-Type" header with media type application/json or provide one of the following headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
+            Send the request as application/json, or add any of these headers: X-APOLLO-OPERATION-NAME, APOLLO-REQUIRE-PREFLIGHT.
           HEREDOC
         end
 
         it "logs", :skip_request do
-          expect { rack_response }.to output(/Request isn't preflighted/).to_stdout
+          expect { rack_response }.to output(/CSRF check failed/).to_stdout
         end
 
         context "with detailed_error: false" do
@@ -149,7 +149,7 @@ RSpec.describe Rack::Cors::CsrfPrevention do
         end
 
         it "logs", :skip_request do
-          expect { rack_response }.to output(/Request is preflighted/).to_stdout
+          expect { rack_response }.to output(/CSRF check passed/).to_stdout
         end
 
         context "with an arbitrary content type" do

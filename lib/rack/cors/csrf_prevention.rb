@@ -17,9 +17,9 @@ module Rack
       JSON_CONTENT_TYPE = "application/json"
 
       ERROR_MESSAGE = <<~HEREDOC
-        This operation has been blocked as a potential Cross-Site Request Forgery (CSRF).
+        Request rejected by CSRF protection.
 
-        Please either specify a "Content-Type" header with media type #{JSON_CONTENT_TYPE} or provide one of the following headers: #{APOLLO_CUSTOM_PREFLIGHT_HEADERS.join(', ').tr('_', '-')}.
+        Send the request as #{JSON_CONTENT_TYPE}, or add any of these headers: #{APOLLO_CUSTOM_PREFLIGHT_HEADERS.join(', ').tr('_', '-')}.
       HEREDOC
 
       def initialize(
@@ -42,12 +42,12 @@ module Rack
 
         return @app.call(env) unless protected_path?(request.path)
 
-        if preflighted?(request)
-          logger(env).debug { "Request is preflighted" }
+        if csrf_safe?(request)
+          logger(env).debug { "CSRF check passed: preflighted request" }
 
           @app.call(env)
         else
-          logger(env).debug { "Request isn't preflighted" }
+          logger(env).debug { "CSRF check failed: no JSON content type or accepted header" }
 
           Rack::Response[400, { "Content-Type" => "text/plain" }, response_body].to_a
         end
@@ -88,17 +88,9 @@ module Rack
         path.force_encoding(encoding)
       end
 
-      def preflighted?(request)
-        content_type_requires_preflight?(request) || recommended_header_provided?(request)
-      end
+      def csrf_safe?(request)
+        return true if request.media_type == JSON_CONTENT_TYPE
 
-      def content_type_requires_preflight?(request)
-        return false unless request.media_type
-
-        request.media_type == JSON_CONTENT_TYPE
-      end
-
-      def recommended_header_provided?(request)
         @required_headers.any? { |header| request.has_header?("HTTP_#{header}") }
       end
 
